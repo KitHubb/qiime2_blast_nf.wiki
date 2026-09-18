@@ -4,7 +4,7 @@
 
 ## English
 
-Standalone Nextflow DSL2 workflow derived from ITSdetector for BLAST-based taxonomy analysis of ASV representative sequences.
+This guide covers the full-length 16S rRNA workflow. See the [README](https://github.com/KitHubb/qiime2_blast_nf#readme) for its scope, supported environment and a quick start.
 
 ## Getting started with Nextflow
 
@@ -25,7 +25,7 @@ The examples below use this installation's absolute pipeline path. Replace input
 
 All execution paths now end with the same postprocessing step: native BLAST,
 QIIME BLAST, normalization without BLAST, and postprocessing-only mode.
-The final **wide TSV** retains assigned taxon names and fills each unresolved
+The final wide TSV retains assigned taxon names and fills each unresolved
 cell with the nearest assigned ancestor's rank abbreviation followed by its name.
 A filled cell never becomes a new ancestor. Known lower ranks survive internal gaps.
 
@@ -37,7 +37,7 @@ A filled cell never becomes a new ancestor. Known lower ranks survive internal g
 | Assigned species | Keep the assigned species |
 | No assigned ancestor | `Unassigned` |
 
-The Species cell is exactly **`g_Bacillus`**. It is not `s__g_Bacillus` or
+The Species cell is exactly `g_Bacillus`. It is not `s__g_Bacillus` or
 `s__g__Bacillus`. Assigned cells contain the names without QIIME rank prefixes.
 GTDB/GG2 suffixes such as `Pseudomonas_E` and `Pseudomonas_E_647464` are preserved.
 A bare `sp`/`sp.` species is unresolved; `sp000123456` remains assigned.
@@ -116,7 +116,7 @@ Outputs:
 
 The Python command writes its three TSV files directly under `--output-dir` (without the `normalized/` subdirectory).
 
-Intermediate QIIME taxonomy retains empty rank slots, such as `d__Bacteria; p__...; ...; g__; s__`, so missing ranks never shift other ranks upward. The final report fills unresolved cells using the common postprocessing rules. See [reference rules and official sources](../taxonomy_profiles.md).
+Intermediate QIIME taxonomy retains empty rank slots, such as `d__Bacteria; p__...; ...; g__; s__`, so missing ranks never shift other ranks upward. The final report fills unresolved cells using the common postprocessing rules. See [reference rules and official sources](https://github.com/KitHubb/qiime2_blast_nf/wiki/taxonomy_profiles).
 
 ## Backends and current scope
 
@@ -125,7 +125,7 @@ Intermediate QIIME taxonomy retains empty rank slots, such as `d__Bacteria; p__.
 | `native` | Formatted BLAST database prefix and NCBI taxdump | Run blastn, select candidates, resolve TaxIDs with TaxonKit, reconcile existing taxonomy, export TSV/QZA/QZV |
 | `qiime` | Reference sequence and taxonomy QZA artifacts | Run QIIME 2 classify-consensus-blast and export its classification and search results |
 
-The QIIME backend currently does **not** reconcile its classification with the original taxonomy or generate the native reconciliation report. Both backends now produce the same final postprocessed table format, but their upstream classification and reconciliation behavior remains different.
+The QIIME backend currently does not reconcile its classification with the original taxonomy or generate the native reconciliation report. Both backends now produce the same final postprocessed table format, but their upstream classification and reconciliation behavior remains different.
 
 ## Inputs and containers
 
@@ -165,9 +165,9 @@ nextflow -C /data/software/nextflow/QIIME_blast/nextflow.config run /data/softwa
   -resume
 ```
 
-`--blast_db` is a database **prefix**, not a directory or a `.nin` filename. Taxdump is the directory used by TaxonKit.
+`--blast_db` is a database prefix, not a directory or a `.nin` filename. Taxdump is the directory used by TaxonKit.
 
-Choose `--taxonomy_profile silva138`, `gtdb_r220`, or `gg2` for the corresponding input. The default `auto` preserves input rank prefixes without guessing the database. See [reference rules and official sources](../taxonomy_profiles.md).
+Choose `--taxonomy_profile silva138`, `gtdb_r220`, or `gg2` for the corresponding input. The default `auto` preserves input rank prefixes without guessing the database. See [reference rules and official sources](https://github.com/KitHubb/qiime2_blast_nf/wiki/taxonomy_profiles).
 
 ## BLAST modification / reconciliation options
 
@@ -198,7 +198,7 @@ By default, `--blast_lineage_policy species_only` keeps the original Domain thro
 
 Candidate filters run before replacement thresholds. Lowering only a species threshold cannot recover a hit already removed by candidate selection.
 
-Native candidates require a valid TaxID and are sorted by E-value ascending, then bit score, identity, coverage, and alignment length descending, then accession ascending. Top1 is the first retained row. Ambiguity currently compares **only top1 and top2**: different species with identical E-value, bit score, identity, coverage, and alignment length. It does not inspect all tied candidates; with `--blast_top_n 1`, this ambiguity check cannot detect a conflict.
+Native candidates require a valid TaxID and are sorted by E-value ascending, then bit score, identity, coverage, and alignment length descending, then accession ascending. Top1 is the first retained row. Ambiguity currently compares only top1 and top2: different species with identical E-value, bit score, identity, coverage, and alignment length. It does not inspect all tied candidates; with `--blast_top_n 1`, this ambiguity check cannot detect a conflict.
 
 The exported `Confidence` retains the original QIIME confidence even when taxonomy changes. It is not a confidence estimate for the BLAST replacement.
 
@@ -255,7 +255,7 @@ The following table describes both published and intermediate files; the native 
 | `repseq_export/dna-sequences.fasta` | Exported input representative sequences |
 | `taxonomy_export/taxonomy.tsv` | Exported original taxonomy |
 
-Final taxonomy is based on the original taxonomy ASV set. The changed table has the same columns as the evidence table and selects statuses starting with `blast_species_` or `blast_top1_species_`, or containing `mismatch`/`conflict`. It is **not** a strict before/after taxonomy difference table: replacement decisions may leave identical text, and retained genus mismatches may appear. `qiime_retained_ambiguous_blast` is not included by that status filter; inspect the full evidence table for ambiguity.
+Final taxonomy is based on the original taxonomy ASV set. The changed table has the same columns as the evidence table and selects statuses starting with `blast_species_` or `blast_top1_species_`, or containing `mismatch`/`conflict`. It is not a strict before/after taxonomy difference table: replacement decisions may leave identical text, and retained genus mismatches may appear. `qiime_retained_ambiguous_blast` is not included by that status filter; inspect the full evidence table for ambiguity.
 
 QIIME backend outputs are `taxonomy_qiime_blast.qza`, `taxonomy_qiime_blast.qzv`, `taxonomy_qiime_blast.tsv`, and `blast_search_results.qza` (`FeatureData[BLAST6]`), with input exports retained only in the export task work directory. These represent the independent QIIME BLAST classification, not the native reconciled result.
 
@@ -377,17 +377,17 @@ Native BLAST와 QIIME BLAST는 기본 8 CPU/32 GB, QIIME 입출력 단계는 1 C
 
 ### 3. 모든 DB에 적용하는 최종 후가공 규칙
 
-Native BLAST, QIIME BLAST, 정규화 전용, 후가공 전용 실행 모두 마지막에 같은 후가공을 적용합니다. 최종 보고용 TSV에서 미분류 칸을 **가장 가까운, 실제로 분류된 상위 계급의 약어와 이름**으로 채웁니다.
+Native BLAST, QIIME BLAST, 정규화 전용, 후가공 전용 실행 모두 마지막에 같은 후가공을 적용합니다. 최종 보고용 TSV에서 미분류 칸을 가장 가까운, 실제로 분류된 상위 계급의 약어와 이름으로 채웁니다.
 
 | 입력 상태 | 최종 보고용 값 |
 | --- | --- |
-| Genus가 `Bacillus`, Species가 비어 있음 | Species = **`g_Bacillus`** |
-| Family가 `Bacillaceae`, Genus·Species가 비어 있음 | Genus와 Species 모두 **`f_Bacillaceae`** |
+| Genus가 `Bacillus`, Species가 비어 있음 | Species = `g_Bacillus` |
+| Family가 `Bacillaceae`, Genus·Species가 비어 있음 | Genus와 Species 모두 `f_Bacillaceae` |
 | Domain `Bacteria`만 있음 | 아래 미분류 칸은 `d_Bacteria` |
 | Species가 이미 분류됨 | 기존 Species 유지 |
 | 사용할 상위 분류가 없음 | `Unassigned` |
 
-약어는 Domain `d`, Kingdom `k`, Phylum `p`, Class `c`, Order `o`, Family `f`, Genus `g`입니다. Species 칸에는 **`g_Bacillus`만** 들어갑니다. `s__g_Bacillus`나 `s__g__Bacillus`를 만들지 않습니다. 기존에 분류된 칸도 QIIME 계급 접두사를 제외한 이름으로 표시합니다.
+약어는 Domain `d`, Kingdom `k`, Phylum `p`, Class `c`, Order `o`, Family `f`, Genus `g`입니다. Species 칸에는 `g_Bacillus`만 들어갑니다. `s__g_Bacillus`나 `s__g__Bacillus`를 만들지 않습니다. 기존에 분류된 칸도 QIIME 계급 접두사를 제외한 이름으로 표시합니다.
 
 - 이미 채운 칸을 새로운 상위 분류 근거로 사용하지 않습니다.
 - 중간 계급이 비어 있어도 그 아래의 기존 분류명은 보존합니다.
@@ -409,7 +409,7 @@ nextflow -C /data/software/nextflow/QIIME_blast/nextflow.config run /data/softwa
   --outdir results/postprocessed_silva
 ```
 
-GTDB r220은 `--taxonomy_profile gtdb_r220`, GG2는 `--taxonomy_profile gg2`를 사용합니다. TSV 입력은 `--taxonomy_qza`를 `--taxonomy_tsv`로 바꾸면 됩니다. 기본값 `auto`는 DB를 추측하지 않고 입력 계급 접두사를 보존합니다. DB별 처리 근거는 [공식 자료 기반 규칙](../taxonomy_profiles.md)에 정리되어 있습니다.
+GTDB r220은 `--taxonomy_profile gtdb_r220`, GG2는 `--taxonomy_profile gg2`를 사용합니다. TSV 입력은 `--taxonomy_qza`를 `--taxonomy_tsv`로 바꾸면 됩니다. 기본값 `auto`는 DB를 추측하지 않고 입력 계급 접두사를 보존합니다. DB별 처리 근거는 [공식 자료 기반 규칙](https://github.com/KitHubb/qiime2_blast_nf/wiki/taxonomy_profiles)에 정리되어 있습니다.
 
 Python만으로 후가공할 수도 있습니다.
 
@@ -482,7 +482,7 @@ nextflow -C /data/software/nextflow/QIIME_blast/nextflow.config run /data/softwa
   -resume
 ```
 
-대표 서열은 `FeatureData[Sequence]`, taxonomy는 `FeatureData[Taxonomy]` QZA를 사용합니다. 파일 이름 자체에는 제한이 없습니다. 내부에서 FASTA/TSV로 export합니다. `--blast_db`는 디렉터리나 `.nin` 파일이 아니라 포맷된 BLAST DB의 **prefix**입니다. `--taxdump_dir`는 TaxonKit에서 사용할 NCBI taxdump 디렉터리입니다.
+대표 서열은 `FeatureData[Sequence]`, taxonomy는 `FeatureData[Taxonomy]` QZA를 사용합니다. 파일 이름 자체에는 제한이 없습니다. 내부에서 FASTA/TSV로 export합니다. `--blast_db`는 디렉터리나 `.nin` 파일이 아니라 포맷된 BLAST DB의 prefix입니다. `--taxdump_dir`는 TaxonKit에서 사용할 NCBI taxdump 디렉터리입니다.
 
 기본값 `--blast_lineage_policy species_only`는 원래 Domain~Genus를 유지하고, 원래 Genus와 BLAST Genus가 일치할 때만 Species 보완을 허용합니다. 비교 시 대소문자는 구분하지 않으며 GTDB/GG2 접미사는 제거하지 않습니다. 전체 계통 교체가 필요하면 `--blast_lineage_policy blast_lineage`를 명시합니다. Eukaryota를 자동으로 Fungi로 바꾸지 않습니다.
 
@@ -511,7 +511,7 @@ nextflow -C /data/software/nextflow/QIIME_blast/nextflow.config run /data/softwa
 
 후보 선별을 먼저 수행하므로 Species 기준만 낮춰도 이미 제외된 hit는 복원되지 않습니다. Native 후보는 유효한 TaxID가 있어야 하며 E-value 오름차순, bit score·identity·coverage·정렬 길이 내림차순, accession 오름차순으로 정렬합니다.
 
-모호성 검사는 **top1과 top2만** 비교합니다. Species가 다르면서 위 수치가 모두 같으면 모호한 결과로 처리합니다. 동률 후보 전체를 검사하지 않으며 `--blast_top_n 1`에서는 충돌을 검출할 수 없습니다.
+모호성 검사는 top1과 top2만 비교합니다. Species가 다르면서 위 수치가 모두 같으면 모호한 결과로 처리합니다. 동률 후보 전체를 검사하지 않으며 `--blast_top_n 1`에서는 충돌을 검출할 수 없습니다.
 
 Confidence는 taxonomy 변경 여부와 관계없이 원래 QIIME 값을 유지합니다. BLAST 보정의 신뢰도를 새로 계산한 값이 아닙니다.
 
