@@ -1,4 +1,3 @@
-Welcome to the qiime2_blast_nf wiki!
 # Detailed guide / 상세 안내
 
 - [Usage, parameters and outputs / 실행·옵션·출력](Usage.md)
